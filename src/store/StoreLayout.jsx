@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../auth/AuthContext'
 import { STORE } from '../config'
 import { useCart } from './cart'
+import { useWishlist } from './wishlist'
 import Icon from './Icon'
 
 const WHATSAPP = import.meta.env.VITE_WHATSAPP_NUMBER
@@ -13,6 +14,7 @@ const BAR_KEY = 'rg-hide-appbar'
 export default function StoreLayout() {
   const { session, isAdmin } = useAuth()
   const { count } = useCart()
+  const { count: wishCount } = useWishlist()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [params] = useSearchParams()
@@ -21,8 +23,12 @@ export default function StoreLayout() {
   const [hideBar, setHideBar] = useState(() => { try { return localStorage.getItem(BAR_KEY) === '1' } catch { return false } })
   const urlQ = params.get('q') || ''
 
-  // Offer the app to Android visitors who are using the website.
-  const showBar = !Capacitor.isNativePlatform() && /Android/i.test(navigator.userAgent) && !hideBar && pathname !== '/app'
+  // Invite phone visitors to get the app (Android) or add the store to the Home Screen (iPhone).
+  const ua = navigator.userAgent
+  const isIOS = /iPhone|iPad|iPod/i.test(ua)
+  const isAndroid = /Android/i.test(ua)
+  const standalone = window.navigator.standalone === true || window.matchMedia?.('(display-mode: standalone)').matches
+  const showBar = !Capacitor.isNativePlatform() && !standalone && (isIOS || isAndroid) && !hideBar && pathname !== '/app'
   function closeBar() {
     setHideBar(true)
     try { localStorage.setItem(BAR_KEY, '1') } catch { /* ignore */ }
@@ -47,7 +53,10 @@ export default function StoreLayout() {
       <header className="sf-header">
         {showBar && (
           <div className="sf-appbar">
-            <Link to="/app">Get the {STORE.name} app <span>Download</span></Link>
+            <Link to="/app">
+              {isIOS ? `Add ${STORE.name} to your Home Screen` : `Get the ${STORE.name} app`}
+              <span>{isIOS ? 'How' : 'Download'}</span>
+            </Link>
             <button onClick={closeBar} aria-label="Close">×</button>
           </div>
         )}
@@ -60,6 +69,7 @@ export default function StoreLayout() {
           </form>
           <div className="sf-acts">
             {isAdmin && <Link to="/admin" className="sf-act sf-admin">Admin</Link>}
+            <Link to="/wishlist" className="sf-act"><Icon name="heart" /><span className="lbl">Wishlist</span></Link>
             <Link to="/account" className="sf-act"><Icon name="user" /><span className="lbl">{session ? 'Account' : 'Sign in'}</span></Link>
             <Link to="/cart" className="sf-act">
               <Icon name="cart" /><span className="lbl">Cart</span>
@@ -91,10 +101,11 @@ export default function StoreLayout() {
           </div>
           <div>
             <h4>Help</h4>
-            <Link to="/cart">My cart</Link>
-            <Link to="/account">My orders</Link>
-            <Link to="/account/login">Sign in or register</Link>
+            <Link to="/help">Help &amp; support</Link>
+            <Link to="/orders">My orders</Link>
+            <Link to="/wishlist">Wishlist</Link>
             <Link to="/app">Get the app</Link>
+            <Link to="/privacy">Privacy policy</Link>
           </div>
           <div>
             <h4>Contact</h4>
@@ -110,6 +121,7 @@ export default function StoreLayout() {
         <NavLink to="/" end><Icon name="home" /><span>Home</span></NavLink>
         <NavLink to="/shop"><Icon name="grid" /><span>Shop</span></NavLink>
         <NavLink to="/cart"><Icon name="cart" /><span>Cart</span>{count > 0 && <b className="sf-bcount">{count}</b>}</NavLink>
+        <NavLink to="/wishlist"><Icon name="heart" /><span>Wishlist</span>{wishCount > 0 && <b className="sf-bcount">{wishCount}</b>}</NavLink>
         <NavLink to="/account"><Icon name="user" /><span>Account</span></NavLink>
       </nav>
     </div>

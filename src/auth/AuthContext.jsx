@@ -40,7 +40,14 @@ export function AuthProvider({ children }) {
       })
   }, [userId])
 
+  const refreshProfile = async () => {
+    if (!userId) return
+    const { data } = await supabase.from('profiles').select('*').eq('id', userId).single()
+    setProfile(data ?? null)
+  }
+
   const value = {
+    refreshProfile,
     session,
     profile,
     loading,

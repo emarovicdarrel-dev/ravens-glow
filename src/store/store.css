@@ -37,7 +37,7 @@
 @media (min-width: 900px) { .sf-main { padding-bottom: 1.5rem; } }
 
 /* ---------- bottom navigation (phones) ---------- */
-.sf-bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--ink); display: grid; grid-template-columns: repeat(4, 1fr);
+.sf-bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--ink); display: grid; grid-template-columns: repeat(5, 1fr);
   padding-bottom: env(safe-area-inset-bottom, 0); border-top: 1px solid #23232f; }
 .sf-bnav a { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: .5rem 0 .45rem; font-size: .68rem; color: #9a9db0; }
 .sf-bnav a.active { color: var(--gold-2); }
@@ -185,3 +185,19 @@
 .sf-appbar a { flex: 1; } .sf-appbar a span { margin-left: .4rem; background: var(--ink); color: var(--gold-2); border-radius: 999px; padding: .1rem .6rem; font-size: .78rem; }
 .sf-appbar button { background: none; border: 0; font-size: 1.3rem; line-height: 1; cursor: pointer; color: var(--ink); }
 .sf-ol { padding-left: 1.2rem; margin: .4rem 0 .8rem; } .sf-ol li { margin-bottom: .45rem; }
+
+/* ---------- wishlist, account menu, prose ---------- */
+.sf-pw { position: relative; } .sf-pw .sf-pcard { height: 100%; }
+.sf-heart { position: absolute; top: 8px; left: 8px; z-index: 2; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92);
+  font-size: 1.25rem; line-height: 1; color: #7A5C17; cursor: pointer; box-shadow: 0 1px 6px rgba(0,0,0,.2); display: grid; place-items: center; padding: 0; }
+.sf-heart.on { color: #C0334D; }
+.sf-titlerow { display: flex; justify-content: space-between; align-items: flex-start; gap: .6rem; }
+.sf-heart-lg { position: static; width: 42px; height: 42px; flex: none; border: 1px solid #D9AFC0; box-shadow: none; background: #fff; margin-top: .3rem; }
+.sf-mgroup { background: #fff; border: 1px solid var(--sf-line); border-radius: 12px; margin-top: .9rem; overflow: hidden; }
+.sf-mhead { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: #5f6275; padding: .7rem 1rem .3rem; }
+.sf-mrow { display: flex; align-items: center; gap: .8rem; padding: .85rem 1rem; border-top: 1px solid var(--sf-line); }
+.sf-mrow:hover { background: var(--sf-soft); } .sf-mrow .grow { flex: 1; } .sf-mrow .chev { color: #9a9db0; font-size: 1.3rem; }
+.sf-mbadge { background: var(--gold); color: var(--ink); border-radius: 999px; font-size: .72rem; font-weight: 700; padding: .05rem .55rem; }
+.sf-btn-whatsapp { background: #fff; border: 2px solid #25D366; color: #128C4A !important; margin-top: .9rem; }
+.sf-prose ul { padding-left: 1.2rem; margin: .3rem 0 .8rem; } .sf-prose li { margin-bottom: .3rem; } .sf-prose h2 { margin-top: 1rem; }
+.sf-form { display: block; }

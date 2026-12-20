@@ -1,54 +1,61 @@
-import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import { supabase } from '../lib/supabase'
-import { formatNaira, label } from '../lib/utils'
 import { useAuth } from '../auth/AuthContext'
-import PushToggle from '../components/PushToggle'
+import Icon from './Icon'
+import { useWishlist } from './wishlist'
+
+const WHATSAPP = import.meta.env.VITE_WHATSAPP_NUMBER
+
+function Row({ to, icon, children, badge }) {
+  return (
+    <Link to={to} className="sf-mrow">
+      <Icon name={icon} size={20} />
+      <span className="grow">{children}</span>
+      {badge ? <span className="sf-mbadge">{badge}</span> : null}
+      <span className="chev">›</span>
+    </Link>
+  )
+}
 
 export default function Account() {
-  const { session, profile, loading: authLoading, signOut } = useAuth()
-  const [orders, setOrders] = useState([])
-  const [loading, setLoading] = useState(true)
+  const { session, profile, loading, signOut } = useAuth()
+  const { count } = useWishlist()
 
-  useEffect(() => {
-    if (!session) return
-    supabase.from('orders').select('id,order_number,total,order_status,payment_status,created_at')
-      .order('created_at', { ascending: false })
-      .then(({ data }) => { setOrders(data || []); setLoading(false) })
-  }, [session?.user?.id])
-
-  if (authLoading) return <p className="sf-muted">Loading…</p>
+  if (loading) return <p className="sf-muted">Loading…</p>
   if (!session) return <Navigate to="/account/login" replace />
 
+  const first = (profile?.full_name || '').trim().split(' ')[0] || 'there'
   return (
     <>
-      <div className="sf-row">
-        <div>
-          <h1 className="sf-h1">My account</h1>
-          <div className="sf-muted small">{profile?.full_name} · {session.user.email}</div>
-        </div>
-        <button className="sf-btn sf-btn-ghost" onClick={signOut}>Sign out</button>
+      <div className="sf-box">
+        <h1 className="sf-h1">Welcome, {first}!</h1>
+        <div className="sf-muted small">{session.user.email}</div>
       </div>
 
-      <PushToggle title="Notifications" hint="Get an alert when your order status changes, and hear about new arrivals and offers." />
+      {WHATSAPP && (
+        <a className="sf-btn sf-btn-whatsapp sf-block" href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noreferrer">Chat with us on WhatsApp</a>
+      )}
 
-      <h2 className="sf-h2">My orders</h2>
-      {loading && <p className="sf-muted">Loading…</p>}
-      {!loading && orders.length === 0 && <p className="sf-muted">You have not placed any orders yet.</p>}
-      <div className="sf-lines">
-        {orders.map((o) => (
-          <Link key={o.id} to={`/order/${o.id}`} className="sf-box sf-order">
-            <div>
-              <strong>#{o.order_number}</strong>
-              <div className="sf-muted small">{new Date(o.created_at).toLocaleDateString()}</div>
-            </div>
-            <div className="sf-right">
-              <strong>{formatNaira(o.total)}</strong>
-              <div className="small">{label(o.order_status)} · {label(o.payment_status)}</div>
-            </div>
-          </Link>
-        ))}
+      <div className="sf-mgroup">
+        <div className="sf-mhead">Need assistance?</div>
+        <Row to="/help" icon="help">Help &amp; support</Row>
       </div>
+
+      <div className="sf-mgroup">
+        <div className="sf-mhead">My account</div>
+        <Row to="/orders" icon="box">Orders</Row>
+        <Row to="/wishlist" icon="heart" badge={count || null}>Wishlist</Row>
+        <Row to="/recent" icon="clock">Recently viewed</Row>
+      </div>
+
+      <div className="sf-mgroup">
+        <div className="sf-mhead">My settings</div>
+        <Row to="/account/addresses" icon="pin">Address book</Row>
+        <Row to="/account/profile" icon="user">Account management</Row>
+        <Row to="/account/notifications" icon="bell">Notification preferences</Row>
+        <Row to="/privacy" icon="shield">Privacy policy</Row>
+      </div>
+
+      <button className="sf-btn sf-btn-ghost sf-block" onClick={signOut}>Log out</button>
     </>
   )
 }

@@ -4,6 +4,9 @@ import { supabase } from '../lib/supabase'
 import { formatNaira, unitPrice } from '../lib/utils'
 import { useCart } from './cart'
 import ProductCard, { CARD_SELECT } from './ProductCard'
+import RecentSection from './RecentSection'
+import { Heart } from './wishlist'
+import { addRecent } from './recent'
 
 const optionLabel = (v) => [v.size, v.colour].filter(Boolean).join(' · ') || 'Standard'
 
@@ -36,6 +39,8 @@ export default function ProductPage() {
       .order('created_at', { ascending: false }).limit(8)
       .then(({ data }) => setRelated(data || []))
   }, [p?.id])
+
+  useEffect(() => { if (p?.slug) addRecent(p.slug) }, [p?.id])
 
   if (loading) return <p className="sf-muted">Loading…</p>
   if (!p) return <p>Product not found. <Link to="/shop">Back to shop</Link></p>
@@ -99,7 +104,10 @@ export default function ProductPage() {
 
         <div>
           <div className="sf-muted small">{p.categories?.name}</div>
-          <h1 className="sf-h1">{p.name}</h1>
+          <div className="sf-titlerow">
+            <h1 className="sf-h1">{p.name}</h1>
+            <Heart productId={p.id} className="sf-heart sf-heart-lg" />
+          </div>
           <div className="sf-price">
             <strong>{formatNaira(price)}</strong>
             {Number(p.base_price) > price && <s className="sf-muted"> {formatNaira(p.base_price)}</s>}
@@ -190,6 +198,8 @@ export default function ProductPage() {
           )}
         </div>
       </div>
+
+      <RecentSection exclude={p.slug} />
 
       {related.length > 0 && (
         <section className="sf-sec">

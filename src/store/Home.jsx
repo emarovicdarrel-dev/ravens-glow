@@ -3,6 +3,7 @@ import { Link, useOutletContext } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { STORE } from '../config'
 import ProductCard, { CARD_SELECT } from './ProductCard'
+import RecentSection from './RecentSection'
 
 const SLIDES = [
   { cls: 's1', kicker: 'Welcome', title: 'Wears with presence.', text: STORE.intro, cta: 'Shop now' },
@@ -116,6 +117,8 @@ export default function Home() {
           <div className="sf-scroll">{featured.map((p) => <ProductCard key={p.id} p={p} />)}</div>
         </Section>
       )}
+
+      <RecentSection />
 
       {latest.length > 0 && (
         <Section title="New arrivals" to="/shop">
