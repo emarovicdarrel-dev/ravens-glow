@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Capacitor } from '@capacitor/core'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../auth/AuthContext'
 import { STORE } from '../config'
@@ -7,6 +8,7 @@ import { useCart } from './cart'
 import Icon from './Icon'
 
 const WHATSAPP = import.meta.env.VITE_WHATSAPP_NUMBER
+const BAR_KEY = 'rg-hide-appbar'
 
 export default function StoreLayout() {
   const { session, isAdmin } = useAuth()
@@ -16,7 +18,15 @@ export default function StoreLayout() {
   const [params] = useSearchParams()
   const [cats, setCats] = useState([])
   const [q, setQ] = useState('')
+  const [hideBar, setHideBar] = useState(() => { try { return localStorage.getItem(BAR_KEY) === '1' } catch { return false } })
   const urlQ = params.get('q') || ''
+
+  // Offer the app to Android visitors who are using the website.
+  const showBar = !Capacitor.isNativePlatform() && /Android/i.test(navigator.userAgent) && !hideBar && pathname !== '/app'
+  function closeBar() {
+    setHideBar(true)
+    try { localStorage.setItem(BAR_KEY, '1') } catch { /* ignore */ }
+  }
 
   useEffect(() => {
     supabase.from('categories').select('name,slug').eq('is_active', true).order('sort_order')
@@ -35,6 +45,12 @@ export default function StoreLayout() {
   return (
     <div className="sf">
       <header className="sf-header">
+        {showBar && (
+          <div className="sf-appbar">
+            <Link to="/app">Get the {STORE.name} app <span>Download</span></Link>
+            <button onClick={closeBar} aria-label="Close">×</button>
+          </div>
+        )}
         <div className="sf-topline">Pay online or on delivery</div>
         <div className="sf-header-in">
           <Link to="/" className="sf-brand">{STORE.first}<span>{STORE.second}</span></Link>
@@ -78,6 +94,7 @@ export default function StoreLayout() {
             <Link to="/cart">My cart</Link>
             <Link to="/account">My orders</Link>
             <Link to="/account/login">Sign in or register</Link>
+            <Link to="/app">Get the app</Link>
           </div>
           <div>
             <h4>Contact</h4>

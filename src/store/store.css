@@ -179,3 +179,9 @@
 .sf-next { margin-top: .8rem; }
 .sf-next-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: .6rem 0 .2rem; }
 .sf-hint { margin: .4rem 0 0; }
+
+/* ---------- app download ---------- */
+.sf-appbar { display: flex; justify-content: space-between; align-items: center; gap: .6rem; background: var(--gold); color: var(--ink); padding: .4rem .9rem; font-size: .85rem; font-weight: 600; }
+.sf-appbar a { flex: 1; } .sf-appbar a span { margin-left: .4rem; background: var(--ink); color: var(--gold-2); border-radius: 999px; padding: .1rem .6rem; font-size: .78rem; }
+.sf-appbar button { background: none; border: 0; font-size: 1.3rem; line-height: 1; cursor: pointer; color: var(--ink); }
+.sf-ol { padding-left: 1.2rem; margin: .4rem 0 .8rem; } .sf-ol li { margin-bottom: .45rem; }

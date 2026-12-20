@@ -19,6 +19,7 @@ import Checkout from './store/Checkout'
 import OrderStatus from './store/OrderStatus'
 import Account from './store/Account'
 import AuthPage from './store/AuthPage'
+import GetApp from './store/GetApp'
 
 function RequireAdmin() {
   const { session, isAdmin, loading } = useAuth()
@@ -43,6 +44,7 @@ export default function App() {
               <Route path="order/:id" element={<OrderStatus />} />
               <Route path="account" element={<Account />} />
               <Route path="account/login" element={<AuthPage />} />
+              <Route path="app" element={<GetApp />} />
             </Route>
 
             <Route path="/login" element={<Login />} />
