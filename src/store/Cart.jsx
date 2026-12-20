@@ -31,7 +31,10 @@ export default function Cart() {
                 <div className="sf-muted small">{[l.v.size, l.v.colour].filter(Boolean).join(' · ')}</div>
                 <div>{formatNaira(l.price)}</div>
                 {l.v.stock_qty === 0 && <div className="sf-error">Sold out. Please remove this item.</div>}
-                {l.v.stock_qty > 0 && l.qty > l.v.stock_qty && <div className="sf-error">Only {l.v.stock_qty} left. Please reduce the quantity.</div>}
+                {l.v.stock_qty > 0 && l.qty > l.v.stock_qty && (
+                  <div className="sf-error">Only {l.v.stock_qty} left. <button className="sf-link-btn" onClick={() => setQty(l.variantId, l.v.stock_qty)}>Change to {l.v.stock_qty}</button></div>
+                )}
+                {l.v.stock_qty > 0 && l.qty === l.v.stock_qty && <div className="sf-muted small">That is all we have in stock.</div>}
                 <div className="sf-line-actions">
                   <div className="sf-qty">
                     <button onClick={() => setQty(l.variantId, Math.max(1, l.qty - 1))}>−</button>
