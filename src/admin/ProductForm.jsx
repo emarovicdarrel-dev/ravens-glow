@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { useNavigate, useParams, Link } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate, useParams, Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { compressImage, makeSlug, uid } from '../lib/utils'
 
@@ -9,10 +9,37 @@ const emptyForm = {
 }
 const emptyVariant = () => ({ key: uid(), size: '', colour: '', sku: '', stock_qty: 0 })
 
+// Uploads files to storage and records them. Each step reports its own error.
+async function uploadImages(productId, files, startOrder, onProgress) {
+  const rows = []
+  let order = startOrder
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i]
+    onProgress(`Uploading image ${i + 1} of ${files.length}…`)
+    let blob = file
+    const m = /\.([a-z0-9]+)$/i.exec(file.name || '')
+    let ext = m ? m[1].toLowerCase() : 'jpg'
+    try { blob = await compressImage(file); ext = 'jpg' } catch { /* upload the original file instead */ }
+    const path = `${productId}/${uid()}.${ext}`
+    const { error: upErr } = await supabase.storage
+      .from('product-images').upload(path, blob, { contentType: blob.type || 'image/jpeg' })
+    if (upErr) throw new Error(`Image upload failed: ${upErr.message}`)
+    const { data: pub } = supabase.storage.from('product-images').getPublicUrl(path)
+    const { data, error } = await supabase.from('product_images')
+      .insert({ product_id: productId, url: pub.publicUrl, sort_order: order++ }).select().single()
+    if (error) throw new Error(`Could not save the image record: ${error.message}`)
+    rows.push(data)
+  }
+  onProgress('')
+  return rows
+}
+
 export default function ProductForm() {
   const { id } = useParams()
   const isNew = !id
   const navigate = useNavigate()
+  const location = useLocation()
+  const fileRef = useRef(null)
 
   const [categories, setCategories] = useState([])
   const [form, setForm] = useState(emptyForm)
@@ -23,7 +50,12 @@ export default function ProductForm() {
   const [newFiles, setNewFiles] = useState([])
   const [loading, setLoading] = useState(!isNew)
   const [busy, setBusy] = useState(false)
+  const [status, setStatus] = useState('')
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (location.state?.notice) setError(location.state.notice)
+  }, [location.key])
 
   useEffect(() => {
     supabase.from('categories').select('id,name').order('sort_order').then(({ data }) => setCategories(data || []))
@@ -69,10 +101,36 @@ export default function ProductForm() {
     setImages((is) => is.filter((i) => i.id !== img.id))
   }
 
+  // Read the files BEFORE clearing the input, otherwise the list is emptied.
+  async function onPick(e) {
+    const files = Array.from(e.target.files || [])
+    e.target.value = ''
+    if (files.length === 0) return
+    setError('')
+
+    if (isNew) {
+      // The product does not exist yet, so these upload when it is saved.
+      setNewFiles((fs) => [...fs, ...files])
+      return
+    }
+    // Existing product: upload straight away so the result is visible immediately.
+    setBusy(true)
+    try {
+      const rows = await uploadImages(id, files, images.length, setStatus)
+      setImages((is) => [...is, ...rows])
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setStatus('')
+      setBusy(false)
+    }
+  }
+
   async function save(e) {
     e.preventDefault()
     setBusy(true)
     setError('')
+    let productId = id
     try {
       if (!form.category_id) throw new Error('Please choose a category.')
       const payload = {
@@ -85,7 +143,6 @@ export default function ProductForm() {
         is_featured: form.is_featured,
       }
 
-      let productId = id
       if (isNew) {
         const { data, error } = await supabase
           .from('products').insert({ ...payload, slug: makeSlug(payload.name) }).select('id').single()
@@ -125,20 +182,18 @@ export default function ProductForm() {
         if (path) await supabase.storage.from('product-images').remove([path])
       }
 
-      let order = images.length
-      for (const file of newFiles) {
-        const blob = await compressImage(file)
-        const path = `${productId}/${uid()}.jpg`
-        const { error: upErr } = await supabase.storage.from('product-images').upload(path, blob, { contentType: 'image/jpeg' })
-        if (upErr) throw upErr
-        const { data: pub } = supabase.storage.from('product-images').getPublicUrl(path)
-        const { error } = await supabase.from('product_images').insert({ product_id: productId, url: pub.publicUrl, sort_order: order++ })
-        if (error) throw error
-      }
+      if (newFiles.length) await uploadImages(productId, newFiles, images.length, setStatus)
 
       navigate('/admin/products')
     } catch (err) {
-      setError(err.message || 'Something went wrong while saving.')
+      const msg = err.message || 'Something went wrong while saving.'
+      if (isNew && productId) {
+        // The product itself was saved. Move to its edit page so a retry does not create a duplicate.
+        navigate(`/admin/products/${productId}`, { replace: true, state: { notice: `The product was saved, but: ${msg}. Add the images again below.` } })
+      } else {
+        setError(msg)
+      }
+      setStatus('')
       setBusy(false)
     }
   }
@@ -215,17 +270,18 @@ export default function ProductForm() {
             </div>
           ))}
         </div>
-        <label className="btn btn-ghost">
-          + Add images
-          <input type="file" accept="image/*" multiple hidden
-            onChange={(e) => { setNewFiles((fs) => [...fs, ...Array.from(e.target.files)]); e.target.value = '' }} />
-        </label>
-        <p className="muted small">Images are resized automatically to save data. The first image is the cover.</p>
+        <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => fileRef.current?.click()}>+ Add images</button>
+        <input ref={fileRef} type="file" accept="image/*" multiple style={{ display: 'none' }} onChange={onPick} />
+        {status && <p className="muted small">{status}</p>}
+        {isNew && newFiles.length > 0 && (
+          <p className="muted small">{newFiles.length} image(s) selected. They upload when you tap Save product.</p>
+        )}
+        {!isNew && <p className="muted small">New images upload as soon as you choose them. The first image is the cover.</p>}
       </section>
 
       {error && <div className="error">{error}</div>}
       <div className="actions">
-        <button className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Save product'}</button>
+        <button className="btn btn-primary" disabled={busy}>{busy ? 'Working…' : 'Save product'}</button>
         {!isNew && <button type="button" className="btn btn-danger" disabled={busy} onClick={deleteProduct}>Delete</button>}
       </div>
     </form>

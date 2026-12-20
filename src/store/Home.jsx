@@ -25,7 +25,7 @@ export default function Home() {
     <>
       <section className="sf-hero">
         <h1>Wears with presence.</h1>
-        <p>Clothes, shoes and palms, selected by {STORE.name}.</p>
+        <p>{STORE.intro}</p>
         <Link to="/shop" className="sf-btn sf-btn-light">Shop now</Link>
       </section>
 
