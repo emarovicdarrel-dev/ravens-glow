@@ -7,19 +7,21 @@ export const CARD_SELECT =
 export default function ProductCard({ p }) {
   const cover = [...(p.product_images || [])].sort((a, b) => a.sort_order - b.sort_order)[0]
   const stock = (p.product_variants || []).reduce((n, v) => n + v.stock_qty, 0)
+  const price = Number(p.sale_price ?? p.base_price)
+  const hasSale = p.sale_price != null && Number(p.base_price) > Number(p.sale_price)
+  const pct = hasSale ? Math.round((1 - Number(p.sale_price) / Number(p.base_price)) * 100) : 0
   return (
     <Link to={`/product/${p.slug}`} className="sf-pcard">
       <div className="sf-pimg">
         {cover ? <img src={cover.url} alt={p.name} loading="lazy" /> : <div className="sf-noimg">No image</div>}
-        {stock === 0 && <span className="sf-tag sf-tag-out">Sold out</span>}
-        {stock > 0 && p.sale_price != null && <span className="sf-tag">Sale</span>}
+        {pct > 0 && stock > 0 && <span className="sf-off">-{pct}%</span>}
+        {stock === 0 && <div className="sf-soldout">Sold out</div>}
       </div>
       <div className="sf-pinfo">
         <div className="sf-pname">{p.name}</div>
-        <div>
-          {p.sale_price != null
-            ? <><strong>{formatNaira(p.sale_price)}</strong> <s className="sf-muted">{formatNaira(p.base_price)}</s></>
-            : <strong>{formatNaira(p.base_price)}</strong>}
+        <div className="sf-pprice">
+          {formatNaira(price)}
+          {hasSale && <span className="sf-pold">{formatNaira(p.base_price)}</span>}
         </div>
       </div>
     </Link>
