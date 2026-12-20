@@ -1,6 +1,7 @@
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth/AuthContext'
 import { CartProvider } from './store/cart'
+import PushManager from './PushManager'
 import Login from './pages/Login'
 import AdminLayout from './admin/AdminLayout'
 import Products from './admin/Products'
@@ -8,6 +9,7 @@ import ProductForm from './admin/ProductForm'
 import Orders from './admin/Orders'
 import DeliveryZones from './admin/DeliveryZones'
 import Categories from './admin/Categories'
+import Notify from './admin/Notify'
 import StoreLayout from './store/StoreLayout'
 import Home from './store/Home'
 import Shop from './store/Shop'
@@ -29,6 +31,7 @@ export default function App() {
   return (
     <AuthProvider>
       <CartProvider>
+        <PushManager />
         <HashRouter>
           <Routes>
             <Route element={<StoreLayout />}>
@@ -48,9 +51,10 @@ export default function App() {
               <Route path="products" element={<Products />} />
               <Route path="products/new" element={<ProductForm />} />
               <Route path="products/:id" element={<ProductForm />} />
-              <Route path="orders" element={<Orders />} />
               <Route path="categories" element={<Categories />} />
+              <Route path="orders" element={<Orders />} />
               <Route path="delivery" element={<DeliveryZones />} />
+              <Route path="notify" element={<Notify />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />

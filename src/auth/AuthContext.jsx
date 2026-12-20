@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { forgetToken } from '../lib/push'
 
 const Ctx = createContext(null)
 export const useAuth = () => useContext(Ctx)
@@ -44,7 +45,11 @@ export function AuthProvider({ children }) {
     profile,
     loading,
     isAdmin: profile?.role === 'admin',
-    signOut: () => supabase.auth.signOut(),
+    signOut: async () => {
+      // Stop notifications for this account on this phone before signing out.
+      try { await forgetToken() } catch { /* ignore */ }
+      await supabase.auth.signOut()
+    },
   }
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

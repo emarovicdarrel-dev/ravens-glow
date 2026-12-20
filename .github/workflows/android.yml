@@ -5,6 +5,8 @@ on:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    env:
+      GSJ: ${{ secrets.GOOGLE_SERVICES_JSON }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -14,6 +16,13 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Check notification setup
+        run: |
+          if [ -n "$GSJ" ]; then
+            echo "VITE_PUSH_ENABLED=true" >> "$GITHUB_ENV"
+          else
+            echo "Firebase settings not found: notifications will be switched off in this build"
+          fi
       - run: npm install
       - run: npm run build
         env:
@@ -22,6 +31,13 @@ jobs:
           VITE_PAYSTACK_PUBLIC_KEY: ${{ secrets.VITE_PAYSTACK_PUBLIC_KEY }}
           VITE_WHATSAPP_NUMBER: ${{ secrets.VITE_WHATSAPP_NUMBER }}
       - run: npx cap add android
+      - name: Add Firebase settings
+        run: |
+          if [ -n "$GSJ" ]; then printf '%s' "$GSJ" > android/app/google-services.json; fi
+      - name: Allow notifications on Android 13 and newer
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          grep -q POST_NOTIFICATIONS "$M" || sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <application#' "$M"
       - name: Generate app icon and splash screen
         continue-on-error: true
         run: |

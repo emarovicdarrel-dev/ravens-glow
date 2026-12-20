@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { formatNaira, label } from '../lib/utils'
 import { useAuth } from '../auth/AuthContext'
+import PushToggle from '../components/PushToggle'
 
 export default function Account() {
   const { session, profile, loading: authLoading, signOut } = useAuth()
@@ -28,6 +29,9 @@ export default function Account() {
         </div>
         <button className="sf-btn sf-btn-ghost" onClick={signOut}>Sign out</button>
       </div>
+
+      <PushToggle title="Notifications" hint="Get an alert when your order status changes, and hear about new arrivals and offers." />
+
       <h2 className="sf-h2">My orders</h2>
       {loading && <p className="sf-muted">Loading…</p>}
       {!loading && orders.length === 0 && <p className="sf-muted">You have not placed any orders yet.</p>}

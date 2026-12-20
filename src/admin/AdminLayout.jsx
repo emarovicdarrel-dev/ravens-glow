@@ -1,6 +1,6 @@
-import { STORE } from '../config'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
+import { STORE } from '../config'
 
 export default function AdminLayout() {
   const { signOut } = useAuth()
@@ -13,6 +13,7 @@ export default function AdminLayout() {
           <NavLink to="/admin/categories">Categories</NavLink>
           <NavLink to="/admin/orders">Orders</NavLink>
           <NavLink to="/admin/delivery">Delivery</NavLink>
+          <NavLink to="/admin/notify">Notify</NavLink>
         </nav>
         <button className="btn btn-ghost btn-sm" onClick={signOut}>Sign out</button>
       </header>
