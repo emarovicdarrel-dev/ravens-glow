@@ -1,6 +1,7 @@
+:root { color-scheme: only light; }
 /* Raven's glow storefront: raven black, gold and blush pink, in a marketplace layout */
-.sf { --sf-bg: #FBE9F0; --sf-line: #EBCFDA; --sf-soft: #F4DCE6; --gold: #C8A24A; --gold-2: #E3C374; --ink: #0B0B10;
-  min-height: 100vh; background: var(--sf-bg); color: var(--ink); display: flex; flex-direction: column;
+.sf { color-scheme: only light; --sf-bg: #FBE9F0; --sf-line: #EBCFDA; --sf-soft: #F4DCE6; --gold: #C8A24A; --gold-2: #E3C374; --ink: #0B0B10;
+  min-height: 100vh; overflow-x: clip; background: var(--sf-bg); color: var(--ink); display: flex; flex-direction: column;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.45; }
 .sf :where(a) { color: inherit; text-decoration: none; }
 .sf .small { font-size: .85rem; }
@@ -32,7 +33,7 @@
 }
 
 /* ---------- layout ---------- */
-.sf-main { width: 100%; max-width: 1100px; margin: 0 auto; padding: 1rem 1rem 5rem; flex: 1; }
+.sf-main { min-width: 0; overflow-x: clip; width: 100%; max-width: 1100px; margin: 0 auto; padding: 1rem 1rem 5rem; flex: 1; }
 @media (min-width: 900px) { .sf-main { padding-bottom: 1.5rem; } }
 
 /* ---------- bottom navigation (phones) ---------- */
@@ -51,8 +52,8 @@
 .sf-cat-c span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: #fff; font-weight: 800; font-size: 1.25rem; color: #7A5C17; }
 @media (min-width: 900px) { .sf-cats { display: none; } }
 
-.sf-top { display: grid; gap: .8rem; margin-bottom: .9rem; }
-@media (min-width: 900px) { .sf-top { grid-template-columns: 230px 1fr; } }
+.sf-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; margin-bottom: .9rem; }
+@media (min-width: 900px) { .sf-top { grid-template-columns: 230px minmax(0, 1fr); } }
 .sf-side { display: none; background: #fff; border: 1px solid var(--sf-line); border-radius: 12px; padding: .4rem; }
 @media (min-width: 900px) { .sf-side { display: block; } }
 .sf-side-title { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: #5f6275; padding: .5rem .8rem; }
@@ -78,7 +79,7 @@
 .sf-dot { width: 8px; height: 8px; border-radius: 8px; border: 0; padding: 0; background: rgba(255,255,255,.4); cursor: pointer; transition: width .3s; }
 .sf-dot.on { background: var(--gold-2); width: 22px; }
 
-.sf-trust { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; background: #fff; border: 1px solid var(--sf-line); border-radius: 12px; padding: .65rem .5rem; margin-bottom: 1rem; text-align: center; font-size: .72rem; }
+.sf-trust { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; background: #fff; border: 1px solid var(--sf-line); border-radius: 12px; padding: .65rem .5rem; margin-bottom: 1rem; text-align: center; font-size: .72rem; }
 .sf-trust b { display: block; color: #7A5C17; font-size: .8rem; } .sf-trust span { color: #5f6275; }
 @media (min-width: 700px) { .sf-trust { font-size: .85rem; padding: .8rem; } .sf-trust b { font-size: .95rem; } }
 
@@ -93,9 +94,9 @@
 @media (min-width: 700px) { .sf-scroll > * { width: 190px; } }
 
 /* ---------- products ---------- */
-.sf-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .7rem; }
-@media (min-width: 700px) { .sf-grid { grid-template-columns: repeat(4, 1fr); } }
-@media (min-width: 1000px) { .sf-grid { grid-template-columns: repeat(5, 1fr); } }
+.sf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+@media (min-width: 700px) { .sf-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .sf-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .sf-pcard { background: #fff; border: 1px solid var(--sf-line); border-radius: 12px; overflow: hidden; display: block; transition: transform .2s, box-shadow .2s; }
 .sf-pcard:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(200,162,74,.32); }
 .sf-pimg { position: relative; aspect-ratio: 1; background: var(--sf-soft); }
@@ -137,12 +138,13 @@
 .sf-ok { background: #e6f6ef; border: 1px solid #9fd8bf; color: #17603f; padding: .6rem .8rem; border-radius: 10px; margin: .6rem 0; font-size: .9rem; }
 
 /* ---------- product page ---------- */
-.sf-product { display: grid; gap: 1.2rem; }
-@media (min-width: 760px) { .sf-product { grid-template-columns: 1fr 1fr; gap: 2rem; } }
+.sf-product { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+.sf-product > * { min-width: 0; }
+@media (min-width: 760px) { .sf-product { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; } }
 .sf-gallery { aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: var(--sf-soft); }
 .sf-gallery img { width: 100%; height: 100%; object-fit: cover; }
-.sf-thumbs { display: flex; gap: .5rem; margin-top: .5rem; overflow-x: auto; }
-.sf-thumbs img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 2px solid transparent; cursor: pointer; }
+.sf-thumbs { max-width: 100%; display: flex; gap: .5rem; margin-top: .5rem; overflow-x: auto; max-width: 100%; }
+.sf-thumbs img { flex: none; width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 2px solid transparent; cursor: pointer; }
 .sf-thumbs img.active { border-color: var(--gold); }
 .sf-price { font-size: 1.25rem; margin-bottom: .8rem; }
 .sf-label { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin: .8rem 0 .35rem; color: #4a4d60; }
@@ -165,7 +167,7 @@
 .sf-row { display: flex; justify-content: space-between; gap: 1rem; padding: .2rem 0; }
 .sf-total { border-top: 1px solid var(--sf-line); margin-top: .4rem; padding-top: .6rem; font-size: 1.05rem; }
 .sf-radio { display: flex; gap: .6rem; align-items: flex-start; padding: .4rem 0; cursor: pointer; } .sf-radio input { margin-top: .3rem; }
-.sf-two { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.sf-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
 .sf-empty { text-align: center; padding: 3rem 0; }
 .sf-steps { list-style: none; display: flex; gap: .3rem; padding: 0; margin: 0 0 .8rem; overflow-x: auto; }
 .sf-steps li { flex: 1; min-width: 78px; text-align: center; font-size: .72rem; text-transform: capitalize; padding: .45rem .2rem; border-radius: 8px; background: var(--sf-soft); color: #5f6275; }

@@ -73,7 +73,7 @@ export default function ProductPage() {
         <h1 className="sf-h1">{p.name}</h1>
         <div className="sf-price">
           <strong>{formatNaira(price)}</strong>
-          {p.sale_price != null && !chosen?.price_override && <s className="sf-muted"> {formatNaira(p.base_price)}</s>}
+          {Number(p.base_price) > price && <s className="sf-muted"> {formatNaira(p.base_price)}</s>}
         </div>
 
         {sizes.length > 0 && (

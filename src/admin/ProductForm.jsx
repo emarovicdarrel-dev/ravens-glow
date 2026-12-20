@@ -133,6 +133,9 @@ export default function ProductForm() {
     let productId = id
     try {
       if (!form.category_id) throw new Error('Please choose a category.')
+      if (form.sale_price !== '' && Number(form.sale_price) >= Number(form.base_price)) {
+        throw new Error('The sale price must be lower than the regular price. Check that the two are not swapped, or clear the sale price.')
+      }
       const payload = {
         name: form.name.trim(),
         category_id: form.category_id,
