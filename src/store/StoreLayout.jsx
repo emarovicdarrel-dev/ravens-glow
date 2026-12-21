@@ -6,6 +6,7 @@ import { useAuth } from '../auth/AuthContext'
 import { STORE } from '../config'
 import { useCart } from './cart'
 import { useWishlist } from './wishlist'
+import { useInbox } from './inbox'
 import Icon from './Icon'
 
 const WHATSAPP = import.meta.env.VITE_WHATSAPP_NUMBER
@@ -15,6 +16,7 @@ export default function StoreLayout() {
   const { session, isAdmin } = useAuth()
   const { count } = useCart()
   const { count: wishCount } = useWishlist()
+  const { unread } = useInbox()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [params] = useSearchParams()
@@ -122,7 +124,7 @@ export default function StoreLayout() {
         <NavLink to="/shop"><Icon name="grid" /><span>Shop</span></NavLink>
         <NavLink to="/cart"><Icon name="cart" /><span>Cart</span>{count > 0 && <b className="sf-bcount">{count}</b>}</NavLink>
         <NavLink to="/wishlist"><Icon name="heart" /><span>Wishlist</span>{wishCount > 0 && <b className="sf-bcount">{wishCount}</b>}</NavLink>
-        <NavLink to="/account"><Icon name="user" /><span>Account</span></NavLink>
+        <NavLink to="/account"><Icon name="user" /><span>Account</span>{unread > 0 && <b className="sf-bcount">{unread}</b>}</NavLink>
       </nav>
     </div>
   )

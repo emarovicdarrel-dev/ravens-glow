@@ -37,7 +37,7 @@ export default function Notify() {
 
       <form className="card" onSubmit={send}>
         <h2>Send an update to customers</h2>
-        <p className="muted small">Customers who turned notifications on in the app will receive it. Keep it short and useful, such as new arrivals or a sale.</p>
+        <p className="muted small">Every customer will see it in their Inbox, and customers who turned on notifications in the app also get an alert. Keep it short and useful, such as new arrivals or a sale.</p>
         <label className="field"><span>Title</span>
           <input maxLength={60} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required /></label>
         <label className="field"><span>Message</span>

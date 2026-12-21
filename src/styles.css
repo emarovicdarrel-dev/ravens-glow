@@ -82,3 +82,5 @@ button.badge { cursor: pointer; }
   .variant-row .btn { grid-column: span 2; }
   .grid2 { grid-template-columns: 1fr; }
 }
+
+.nav-badge { margin-left: .35rem; background: var(--accent); color: var(--black); border-radius: 999px; font-size: .7rem; font-weight: 800; padding: 0 .45rem; }

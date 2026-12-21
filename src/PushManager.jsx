@@ -1,18 +1,23 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAuth } from './auth/AuthContext'
+import { useInbox } from './store/inbox'
 import { pushReady, refreshPush, setForegroundHandler, setupPush } from './lib/push'
 
 // Keeps this phone registered for notifications and shows alerts while the app is open.
 export default function PushManager() {
   const { session } = useAuth()
+  const { refresh } = useInbox()
   const userId = session?.user?.id
   const [toast, setToast] = useState(null)
+  const refreshRef = useRef(refresh)
+  refreshRef.current = refresh
 
   useEffect(() => {
     if (!pushReady) return
     setupPush()
     setForegroundHandler((n) => {
       setToast({ title: n.title, body: n.body, url: n.data?.url })
+      refreshRef.current()
       setTimeout(() => setToast(null), 6000)
     })
   }, [])

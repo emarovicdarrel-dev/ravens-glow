@@ -2,6 +2,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import Icon from './Icon'
 import { useWishlist } from './wishlist'
+import { useInbox } from './inbox'
 
 const WHATSAPP = import.meta.env.VITE_WHATSAPP_NUMBER
 
@@ -19,6 +20,7 @@ function Row({ to, icon, children, badge }) {
 export default function Account() {
   const { session, profile, loading, signOut } = useAuth()
   const { count } = useWishlist()
+  const { unread } = useInbox()
 
   if (loading) return <p className="sf-muted">Loading…</p>
   if (!session) return <Navigate to="/account/login" replace />
@@ -43,6 +45,7 @@ export default function Account() {
       <div className="sf-mgroup">
         <div className="sf-mhead">My account</div>
         <Row to="/orders" icon="box">Orders</Row>
+        <Row to="/inbox" icon="mail" badge={unread || null}>Inbox</Row>
         <Row to="/wishlist" icon="heart" badge={count || null}>Wishlist</Row>
         <Row to="/recent" icon="clock">Recently viewed</Row>
       </div>

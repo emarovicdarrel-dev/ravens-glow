@@ -2,6 +2,8 @@ import { HashRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth/AuthContext'
 import { CartProvider } from './store/cart'
 import { WishlistProvider } from './store/wishlist'
+import { InboxProvider } from './store/inbox'
+import Inbox from './store/Inbox'
 import PushManager from './PushManager'
 import Login from './pages/Login'
 import AdminLayout from './admin/AdminLayout'
@@ -43,6 +45,7 @@ export default function App() {
     <AuthProvider>
       <CartProvider>
         <WishlistProvider>
+          <InboxProvider>
           <PushManager />
           <HashRouter>
             <Routes>
@@ -54,6 +57,7 @@ export default function App() {
                 <Route path="checkout" element={<Checkout />} />
                 <Route path="order/:id" element={<OrderStatus />} />
                 <Route path="orders" element={<MyOrders />} />
+                <Route path="inbox" element={<Inbox />} />
                 <Route path="wishlist" element={<Wishlist />} />
                 <Route path="recent" element={<Recent />} />
                 <Route path="account" element={<Account />} />
@@ -82,6 +86,7 @@ export default function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </HashRouter>
+          </InboxProvider>
         </WishlistProvider>
       </CartProvider>
     </AuthProvider>
