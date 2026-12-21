@@ -7,6 +7,8 @@ import ProductCard, { CARD_SELECT } from './ProductCard'
 import RecentSection from './RecentSection'
 import { Heart } from './wishlist'
 import { addRecent } from './recent'
+import Reviews from './Reviews'
+import Stars from './Stars'
 
 const optionLabel = (v) => [v.size, v.colour].filter(Boolean).join(' · ') || 'Standard'
 
@@ -108,6 +110,11 @@ export default function ProductPage() {
             <h1 className="sf-h1">{p.name}</h1>
             <Heart productId={p.id} className="sf-heart sf-heart-lg" />
           </div>
+          {p.rating_count > 0 && (
+            <button type="button" className="sf-ratingline" onClick={() => document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth' })}>
+              <Stars value={p.rating_avg} /> <span className="sf-muted small">{Number(p.rating_avg).toFixed(1)} ({p.rating_count})</span>
+            </button>
+          )}
           <div className="sf-price">
             <strong>{formatNaira(price)}</strong>
             {Number(p.base_price) > price && <s className="sf-muted"> {formatNaira(p.base_price)}</s>}
@@ -198,6 +205,8 @@ export default function ProductPage() {
           )}
         </div>
       </div>
+
+      <Reviews key={p.id} productId={p.id} />
 
       <RecentSection exclude={p.slug} />
 

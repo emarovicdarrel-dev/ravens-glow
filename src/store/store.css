@@ -201,3 +201,17 @@
 .sf-btn-whatsapp { background: #fff; border: 2px solid #25D366; color: #128C4A !important; margin-top: .9rem; }
 .sf-prose ul { padding-left: 1.2rem; margin: .3rem 0 .8rem; } .sf-prose li { margin-bottom: .3rem; } .sf-prose h2 { margin-top: 1rem; }
 .sf-form { display: block; }
+
+/* ---------- ratings and reviews ---------- */
+.sf-stars { position: relative; display: inline-block; line-height: 1; letter-spacing: 1px; white-space: nowrap; }
+.sf-stars-bg { color: #E6D5DC; }
+.sf-stars-fill { position: absolute; top: 0; left: 0; overflow: hidden; white-space: nowrap; color: #C8A24A; }
+.sf-prating { margin-top: .2rem; font-size: .78rem; color: #5f6275; display: flex; align-items: center; gap: .25rem; }
+.sf-ratingline { background: none; border: 0; padding: 0; margin: .1rem 0 .6rem; cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; font: inherit; }
+.sf-rsum { display: flex; align-items: center; gap: .9rem; margin-bottom: .6rem; }
+.sf-rbig { font-size: 2.4rem; font-weight: 800; line-height: 1; }
+.sf-review { margin-top: .6rem; } .sf-review p { margin: .4rem 0; white-space: pre-line; }
+.sf-verified { color: #17603f; font-weight: 600; }
+.sf-starinput { display: flex; gap: .1rem; margin-bottom: .5rem; }
+.sf-starinput button { background: none; border: 0; padding: 0 .15rem; font-size: 2.1rem; line-height: 1; color: #E6D5DC; cursor: pointer; }
+.sf-starinput button.on { color: #C8A24A; }

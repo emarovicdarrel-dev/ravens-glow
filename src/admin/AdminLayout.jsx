@@ -13,6 +13,7 @@ export default function AdminLayout() {
           <NavLink to="/admin/categories">Categories</NavLink>
           <NavLink to="/admin/orders">Orders</NavLink>
           <NavLink to="/admin/delivery">Delivery</NavLink>
+          <NavLink to="/admin/reviews">Reviews</NavLink>
           <NavLink to="/admin/notify">Notify</NavLink>
         </nav>
         <button className="btn btn-ghost btn-sm" onClick={signOut}>Sign out</button>

@@ -11,6 +11,7 @@ import Orders from './admin/Orders'
 import DeliveryZones from './admin/DeliveryZones'
 import Categories from './admin/Categories'
 import Notify from './admin/Notify'
+import ReviewsAdmin from './admin/ReviewsAdmin'
 import StoreLayout from './store/StoreLayout'
 import Home from './store/Home'
 import Shop from './store/Shop'
@@ -75,6 +76,7 @@ export default function App() {
                 <Route path="orders" element={<Orders />} />
                 <Route path="delivery" element={<DeliveryZones />} />
                 <Route path="notify" element={<Notify />} />
+                <Route path="reviews" element={<ReviewsAdmin />} />
               </Route>
 
               <Route path="*" element={<Navigate to="/" replace />} />

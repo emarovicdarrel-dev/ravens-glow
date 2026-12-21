@@ -20,7 +20,7 @@ export default function OrderStatus() {
   async function load() {
     const { data } = await supabase
       .from('orders')
-      .select('*, order_items(*), delivery_zones(area_name), addresses(recipient,phone,street,city,state)')
+      .select('*, order_items(*, product_variants(products(slug))), delivery_zones(area_name), addresses(recipient,phone,street,city,state)')
       .eq('id', id).maybeSingle()
     setOrder(data); setLoading(false)
   }
@@ -79,7 +79,7 @@ export default function OrderStatus() {
         <h2 className="sf-h3">Items</h2>
         {order.order_items.map((it) => (
           <div className="sf-row small" key={it.id}>
-            <span>{it.quantity} × {it.product_name} {(it.size || it.colour) && `(${[it.size, it.colour].filter(Boolean).join(', ')})`}</span>
+            <span>{it.quantity} × {it.product_name} {(it.size || it.colour) && `(${[it.size, it.colour].filter(Boolean).join(', ')})`}{order.order_status === 'delivered' && it.product_variants?.products?.slug && <> · <Link to={`/product/${it.product_variants.products.slug}`} className="sf-link-btn">Write a review</Link></>}</span>
             <span>{formatNaira(it.unit_price * it.quantity)}</span>
           </div>
         ))}
