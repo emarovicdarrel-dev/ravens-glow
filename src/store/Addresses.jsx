@@ -56,6 +56,8 @@ export default function Addresses() {
       </div>
       {error && <div className="sf-error">{error}</div>}
 
+      <p className="sf-muted small">Changes here do not affect orders you have already placed. To change the address on an order, contact us.</p>
+
       {editing && (
         <form className="sf-box sf-form" onSubmit={save}>
           <input className="sf-input" placeholder="Recipient name" value={form.recipient} onChange={set('recipient')} required />

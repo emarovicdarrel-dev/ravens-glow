@@ -5,6 +5,7 @@ import { formatNaira, label } from '../lib/utils'
 import { startPayment } from '../lib/paystack'
 import { useAuth } from '../auth/AuthContext'
 
+const WHATSAPP = import.meta.env.VITE_WHATSAPP_NUMBER
 const STEPS = ['pending', 'confirmed', 'packed', 'out_for_delivery', 'delivered']
 
 export default function OrderStatus() {
@@ -53,6 +54,7 @@ export default function OrderStatus() {
   if (!order) return <p>Order not found. <Link to="/account">Back to account</Link></p>
 
   const cancelled = order.order_status === 'cancelled'
+  const addr = order.delivery_address || order.addresses
   const stepIdx = STEPS.indexOf(order.order_status)
   const canPay = order.payment_method === 'online' && order.payment_status === 'unpaid' && order.order_status === 'pending'
 
@@ -85,8 +87,11 @@ export default function OrderStatus() {
         ))}
         <div className="sf-row small"><span>Delivery ({order.delivery_zones?.area_name})</span><span>{formatNaira(order.delivery_fee)}</span></div>
         <div className="sf-row sf-total"><span>Total</span><strong>{formatNaira(order.total)}</strong></div>
-        {order.addresses && (
-          <p className="small sf-muted">Deliver to: {order.addresses.recipient}, {order.addresses.street}, {order.addresses.city}, {order.addresses.state} · {order.addresses.phone}</p>
+        {addr && (
+          <p className="small sf-muted">Deliver to: {addr.recipient}, {addr.street}, {addr.city}, {addr.state} · {addr.phone}</p>
+        )}
+        {WHATSAPP && !['delivered', 'cancelled'].includes(order.order_status) && (
+          <p className="small"><a className="sf-link-btn" target="_blank" rel="noreferrer" href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hello, I would like to change the delivery address for order #${order.order_number}.`)}`}>Need to change the address? Message us on WhatsApp</a></p>
         )}
       </div>
       <Link to="/shop" className="sf-btn sf-btn-dark">Continue shopping</Link>
